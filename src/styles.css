@@ -18,14 +18,25 @@
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     background: var(--color-paper);
+    font-size: 17px;
+  }
+  @media (min-width: 40rem) {
+    html {
+      font-size: 16px;
+    }
   }
   body {
     margin: 0;
     min-height: 100dvh;
+    max-width: 100%;
+    overflow-x: hidden;
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    line-height: 1.55;
   }
   h1,
   h2,
@@ -49,5 +60,25 @@
   :focus-visible {
     outline: 2px solid var(--color-pine);
     outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .screen {
+    padding-top: max(1.25rem, env(safe-area-inset-top));
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+  .thumb {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    border-top: 1px solid var(--color-line);
+    background: color-mix(in srgb, var(--color-paper) 94%, transparent);
+    padding: 0.75rem max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
   }
 }

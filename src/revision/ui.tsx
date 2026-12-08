@@ -5,9 +5,19 @@ import {
   BookOpen,
   Check as CheckIcon,
   Layers,
+  Lock,
   RotateCcw,
+  Volume2,
   X,
 } from "lucide-react";
+import {
+  CHAPTERS,
+  LETTERS,
+  samePick,
+  targets,
+  type Chapter,
+  type MultiQ,
+} from "@/revision/chapters";
 import {
   CARDS,
   LESSONS,
@@ -23,7 +33,7 @@ import {
 } from "@/revision/content";
 import { useStudy } from "@/revision/store";
 
-type View = "home" | "learn" | "cards" | "quiz" | "sheet";
+type View = "home" | "learn" | "cards" | "quiz" | "sheet" | "exam";
 
 function cx(...parts: Array<string | false | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -55,9 +65,15 @@ export function StudyApp() {
 
   return (
     <div className="min-h-dvh bg-paper text-ink">
-      <div className="mx-auto w-full max-w-xl px-4 py-6">
+      <div className="screen mx-auto w-full max-w-xl">
         {view === "home" && (
-          <Home onLearn={openLearn} onSprint={startSprint} onCards={() => setView("cards")} onSheet={() => setView("sheet")} />
+          <Home
+            onLearn={openLearn}
+            onSprint={startSprint}
+            onCards={() => setView("cards")}
+            onSheet={() => setView("sheet")}
+            onExam={() => setView("exam")}
+          />
         )}
         {view === "learn" && <Learn key={topic} topic={topic} onHome={goHome} />}
         {view === "cards" && <Cards onHome={goHome} />}
@@ -65,6 +81,7 @@ export function StudyApp() {
           <Quiz key={quiz.map((q) => q.id).join("|")} questions={quiz} onHome={goHome} onAgain={startSprint} />
         )}
         {view === "sheet" && <Sheet onHome={goHome} />}
+        {view === "exam" && <Exam onHome={goHome} />}
       </div>
     </div>
   );
@@ -75,11 +92,13 @@ function Home({
   onSprint,
   onCards,
   onSheet,
+  onExam,
 }: {
   onLearn: (topic: TopicId | "all") => void;
   onSprint: () => void;
   onCards: () => void;
   onSheet: () => void;
+  onExam: () => void;
 }) {
   const known = useStudy((s) => s.known);
   const reset = useStudy((s) => s.reset);
@@ -90,9 +109,9 @@ function Home({
     <div className="space-y-8">
       <header className="space-y-3 border-l-4 border-pine pl-4">
         <p className="text-sm font-bold tracking-wide text-pine">INF4123 · livre fermé · 8 décembre</p>
-        <h1 className="font-display text-4xl text-ink sm:text-5xl">Tu cliques, ça répond.</h1>
+        <h1 className="font-display text-3xl leading-tight text-ink sm:text-5xl">Tu cliques, ça répond.</h1>
         <p className="text-lg leading-relaxed text-muted">
-          {LESSONS.length} écrans tirés de tes notes : Web, HTML, formulaires, CSS. Chaque écran se termine par une question.
+          Lis les diapos du chapitre. Ensuite seulement, le QCM s’ouvre : six choix, de A à F, jusqu’à quatre bonnes réponses — ou jusqu’à quatre pièges.
         </p>
         <p className="text-sm font-bold tabular-nums text-ink">
           {mastered} / {LESSONS.length} écrans acquis
@@ -109,10 +128,13 @@ function Home({
       </header>
 
       <div className="space-y-3">
-        <button type="button" onClick={() => onLearn("all")} className={primaryBtn}>
+        <button type="button" onClick={onExam} className={primaryBtn}>
           <BookOpen className="size-5" aria-hidden />
-          Parcours guidé
+          Diapos, puis QCM A à F
           <ArrowRight className="ml-auto size-5" aria-hidden />
+        </button>
+        <button type="button" onClick={() => onLearn("all")} className={ghostBtn}>
+          Parcours guidé
         </button>
         <div className="grid grid-cols-2 gap-3">
           <button type="button" onClick={onSprint} className={ghostBtn}>
@@ -205,7 +227,7 @@ function Learn({ topic, onHome }: { topic: TopicId | "all"; onHome: () => void }
     return (
       <div className="space-y-6">
         <Back onHome={onHome} />
-        <h1 className="font-display text-4xl">Bloc terminé.</h1>
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl">Bloc terminé.</h1>
         <p className="text-lg text-muted">
           {missed === 0
             ? "Rien à revoir ici. Enchaîne avec un sprint pour mélanger les questions."
@@ -251,7 +273,7 @@ function Learn({ topic, onHome }: { topic: TopicId | "all"; onHome: () => void }
         </p>
       </div>
       <p className="text-sm font-bold text-pine">{label}</p>
-      <h1 className="font-display text-4xl">{lesson.title}</h1>
+      <h1 className="font-display text-3xl leading-tight sm:text-4xl">{lesson.title}</h1>
       <div className="space-y-3 text-lg leading-relaxed">
         {lesson.points.map((point) => (
           <p key={point}>{point}</p>
@@ -330,7 +352,7 @@ function Cards({ onHome }: { onHome: () => void }) {
           {round > 0 ? ` · tour ${round + 1}` : ""}
         </p>
       </div>
-      <h1 className="font-display text-4xl">Cartes</h1>
+      <h1 className="font-display text-3xl leading-tight sm:text-4xl">Cartes</h1>
       {!flipped ? (
         <button type="button" onClick={() => setFlipped(true)} className={faceBtn}>
           <span className="text-sm font-bold text-pine">Question</span>
@@ -383,7 +405,7 @@ function Quiz({
     return (
       <div className="space-y-6">
         <Back onHome={onHome} />
-        <h1 className="font-display text-4xl tabular-nums">
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl tabular-nums">
           {score} / {questions.length}
         </h1>
         <p className="text-lg text-muted">
@@ -423,7 +445,7 @@ function Quiz({
         </p>
       </div>
       <p className="text-sm font-bold text-pine">Sprint</p>
-      <h1 className="font-display text-3xl">{current.prompt}</h1>
+      <h1 className="font-display text-2xl leading-tight sm:text-3xl">{current.prompt}</h1>
       <Choices
         check={{ kind: "choice", prompt: current.prompt, choices: current.choices, answer: current.answer, why: current.why }}
         picked={picked}
@@ -463,7 +485,7 @@ function Sheet({ onHome }: { onHome: () => void }) {
       <Back onHome={onHome} />
       <header className="space-y-2">
         <p className="text-sm font-bold text-pine">Cinq minutes</p>
-        <h1 className="font-display text-4xl">Fiche éclair</h1>
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl">Fiche éclair</h1>
       </header>
       {SHEET.map((block) => (
         <section key={block.title} className="space-y-3">
@@ -478,6 +500,356 @@ function Sheet({ onHome }: { onHome: () => void }) {
           </dl>
         </section>
       ))}
+    </div>
+  );
+}
+
+function Exam({ onHome }: { onHome: () => void }) {
+  const read = useStudy((s) => s.read);
+  const [chapterId, setChapterId] = useState<TopicId | null>(null);
+  const [phase, setPhase] = useState<"slides" | "quiz">("slides");
+  const chapter = CHAPTERS.find((item) => item.id === chapterId) ?? null;
+
+  if (!chapter) {
+    return (
+      <div className="space-y-6">
+        <Back onHome={onHome} />
+        <header className="space-y-2">
+          <p className="text-sm font-bold text-pine">Avant de cocher</p>
+          <h1 className="font-display text-3xl leading-tight sm:text-4xl">Lis le chapitre.</h1>
+          <p className="text-lg leading-relaxed text-muted">
+            Les questions restent fermées tant que les diapos ne sont pas lues. Ensuite : lettres A à F, jusqu’à 4 coches.
+          </p>
+        </header>
+        <ul className="space-y-3">
+          {CHAPTERS.map((item) => {
+            const unlocked = read?.[item.id] === true;
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChapterId(item.id);
+                    setPhase("slides");
+                  }}
+                  className={rowBtn}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-bold">{item.title}</span>
+                    <span className="mt-1 block text-sm leading-snug text-muted">
+                      {item.slides.length} diapos · {item.questions.length} QCM · {item.blurb}
+                    </span>
+                  </span>
+                  {unlocked ? (
+                    <span className="shrink-0 text-sm font-bold text-pine">Ouvert</span>
+                  ) : (
+                    <Lock className="size-5 shrink-0 text-muted" aria-hidden />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
+
+  if (phase === "slides") {
+    return (
+      <SlideDeck
+        chapter={chapter}
+        alreadyRead={read?.[chapter.id] === true}
+        onBack={() => setChapterId(null)}
+        onQuiz={() => setPhase("quiz")}
+      />
+    );
+  }
+
+  return <MultiQuiz chapter={chapter} onSlides={() => setPhase("slides")} onChapters={() => setChapterId(null)} />;
+}
+
+function speak(text: string) {
+  if (typeof window === "undefined" || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "fr-CA";
+  utter.rate = 0.95;
+  window.speechSynthesis.speak(utter);
+}
+
+function SlideDeck({
+  chapter,
+  alreadyRead,
+  onBack,
+  onQuiz,
+}: {
+  chapter: Chapter;
+  alreadyRead: boolean;
+  onBack: () => void;
+  onQuiz: () => void;
+}) {
+  const markRead = useStudy((s) => s.markRead);
+  const [index, setIndex] = useState(0);
+  const [seen, setSeen] = useState<number[]>([0]);
+  const slide = chapter.slides[index]!;
+  const last = index === chapter.slides.length - 1;
+  const allSeen = seen.length === chapter.slides.length;
+
+  useEffect(() => {
+    return () => window.speechSynthesis?.cancel();
+  }, []);
+
+  function go(next: number) {
+    setIndex(next);
+    setSeen((list) => (list.includes(next) ? list : [...list, next]));
+  }
+
+  function openQuiz() {
+    markRead(chapter.id);
+    window.speechSynthesis?.cancel();
+    onQuiz();
+  }
+
+  return (
+    <div className="space-y-6 pb-40">
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ink">
+          <ArrowLeft className="size-4" aria-hidden />
+          Chapitres
+        </button>
+        <p className="text-sm font-bold tabular-nums text-muted">
+          {index + 1} / {chapter.slides.length}
+        </p>
+      </div>
+      <p className="text-sm font-bold text-pine">{chapter.title}</p>
+      <h1 className="font-display text-3xl leading-tight sm:text-4xl">{slide.title}</h1>
+      <div className="space-y-3 text-lg leading-relaxed">
+        {slide.lines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </div>
+      {slide.code && <CodeBlock code={slide.code} />}
+      {slide.trap && (
+        <aside className="rounded-2xl border border-clay bg-clay-soft px-4 py-3 text-clay">
+          <p className="text-sm font-bold">Piège de diapo</p>
+          <p className="mt-1 text-base leading-relaxed">{slide.trap}</p>
+        </aside>
+      )}
+      <button
+        type="button"
+        className={ghostBtn}
+        onClick={() => speak(`${slide.title}. ${slide.lines.join(" ")} ${slide.trap ?? ""}`)}
+      >
+        <Volume2 className="size-5" aria-hidden />
+        Écouter cette diapo
+      </button>
+      <div className="thumb">
+        <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+          <div className="grid grid-cols-2 gap-3">
+            <button type="button" className={ghostBtn} disabled={index === 0} onClick={() => go(index - 1)}>
+              <ArrowLeft className="size-5" aria-hidden />
+              Précédente
+            </button>
+            {!last && (
+              <button type="button" className={primaryBtn} onClick={() => go(index + 1)}>
+                Suivante
+                <ArrowRight className="ml-auto size-5" aria-hidden />
+              </button>
+            )}
+          </div>
+          {last && (
+            <button type="button" className={primaryBtn} disabled={!allSeen && !alreadyRead} onClick={openQuiz}>
+              J’ai lu. Ouvrir le QCM
+              <ArrowRight className="ml-auto size-5" aria-hidden />
+            </button>
+          )}
+          {!allSeen && !alreadyRead && (
+            <p className="text-sm text-muted">Le QCM reste fermé tant que chaque diapo n’a pas été affichée.</p>
+          )}
+          {alreadyRead && !last && (
+            <button type="button" onClick={openQuiz} className="text-sm font-bold text-pine underline decoration-line underline-offset-4">
+              Déjà lu : aller au QCM
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MultiQuiz({
+  chapter,
+  onSlides,
+  onChapters,
+}: {
+  chapter: Chapter;
+  onSlides: () => void;
+  onChapters: () => void;
+}) {
+  const mark = useStudy((s) => s.mark);
+  const [at, setAt] = useState(0);
+  const [picked, setPicked] = useState<number[]>([]);
+  const [locked, setLocked] = useState(false);
+  const [score, setScore] = useState(0);
+  const [misses, setMisses] = useState<Array<{ q: MultiQ; picked: number[] }>>([]);
+  const followRef = useRef<HTMLDivElement>(null);
+  const current = chapter.questions[at];
+
+  useEffect(() => {
+    if (!locked) return;
+    followRef.current?.scrollIntoView({ block: "nearest" });
+  }, [locked, at]);
+
+  if (!current) {
+    return (
+      <div className="space-y-6">
+        <button type="button" onClick={onChapters} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ink">
+          <ArrowLeft className="size-4" aria-hidden />
+          Chapitres
+        </button>
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl tabular-nums">
+          {score} / {chapter.questions.length}
+        </h1>
+        <p className="text-lg text-muted">
+          {score === chapter.questions.length
+            ? "Chapitre propre. Ouvre le suivant, ou relis les diapos."
+            : "Les ratées sont en bas, avec les lettres justes."}
+        </p>
+        {misses.length > 0 && (
+          <ul className="space-y-3">
+            {misses.map((item) => {
+              const good = targets(item.q);
+              return (
+                <li key={item.q.id} className="rounded-2xl border border-clay bg-clay-soft px-4 py-3 text-clay">
+                  <p className="font-bold">{item.q.prompt}</p>
+                  <p className="mt-2 text-sm">
+                    Tes coches : {item.picked.length === 0 ? "aucune" : item.picked.map((n) => LETTERS[n]).join(", ")}
+                  </p>
+                  <p className="mt-1 text-sm">Lettres justes : {good.map((n) => LETTERS[n]).join(", ")}</p>
+                  <p className="mt-2 text-base leading-relaxed text-ink">{item.q.why}</p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <button type="button" className={ghostBtn} onClick={onSlides}>
+          Relire les diapos
+        </button>
+      </div>
+    );
+  }
+
+  const expected = targets(current);
+  const ok = locked && samePick(picked, expected);
+  const askLabel =
+    current.ask === "bonnes"
+      ? "Coche les BONNES réponses. Il peut y en avoir jusqu’à 4."
+      : "Vice versa : coche les PIÈGES, les énoncés faux. Jusqu’à 4.";
+
+  function toggle(index: number) {
+    if (locked) return;
+    setPicked((list) => {
+      if (list.includes(index)) return list.filter((n) => n !== index);
+      if (list.length >= 4) return list;
+      return [...list, index];
+    });
+  }
+
+  return (
+    <div className="space-y-6 pb-36">
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" onClick={onSlides} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ink">
+          <ArrowLeft className="size-4" aria-hidden />
+          Diapos
+        </button>
+        <p className="text-sm font-bold tabular-nums text-muted">
+          {at + 1} / {chapter.questions.length}
+        </p>
+      </div>
+      <p className="text-sm font-bold text-pine">{chapter.title}</p>
+      <p className="text-sm font-bold text-ink">{askLabel}</p>
+      <h1 className="font-display text-2xl leading-tight sm:text-3xl">{current.prompt}</h1>
+      <div className="flex flex-col gap-3" role="group" aria-label="Choix A à F">
+        {current.options.map((choice, index) => {
+          const on = picked.includes(index);
+          const isTarget = expected.includes(index);
+          const state = !locked ? (on ? "on" : "idle") : isTarget ? "good" : on ? "bad" : "dim";
+          const showTrap = locked && current.trapIdx.includes(index);
+          return (
+            <button
+              key={choice}
+              type="button"
+              aria-pressed={on}
+              disabled={locked}
+              onClick={() => toggle(index)}
+              className={cx(
+                "flex min-h-14 items-start gap-3 rounded-2xl border px-4 py-3 text-left text-lg font-bold leading-snug break-words",
+                state === "idle" && "border-line bg-sheet text-ink hover:border-pine",
+                state === "on" && "border-pine bg-pine-soft text-ink",
+                state === "good" && "border-pine bg-pine-soft text-pine",
+                state === "bad" && "border-clay bg-clay-soft text-clay",
+                state === "dim" && "border-line bg-sheet text-muted",
+              )}
+            >
+              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-current text-sm" aria-hidden>
+                {state === "good" ? <CheckIcon className="size-4" /> : state === "bad" ? <X className="size-4" /> : LETTERS[index]}
+              </span>
+              <span className="min-w-0 flex-1">
+                {choice}
+                {showTrap && <span className="mt-1 block text-sm font-bold">Piège de diapo</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {locked && (
+        <Feedback
+          ok={ok}
+          why={`${ok ? "" : `Lettres justes : ${expected.map((n) => LETTERS[n]).join(", ")}. `}${current.why}`}
+        />
+      )}
+      <div className="thumb">
+        <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+          {!locked && (
+            <p className="text-sm font-bold tabular-nums text-muted">
+              {picked.length} / 4 coches
+              {picked.length >= 4 ? " · maximum atteint" : ""}
+            </p>
+          )}
+          {!locked && (
+            <button
+              type="button"
+              className={primaryBtn}
+              disabled={picked.length === 0}
+              onClick={() => {
+                const correct = samePick(picked, expected);
+                setLocked(true);
+                mark(`multi:${current.id}`, correct);
+                if (correct) setScore((value) => value + 1);
+                else setMisses((list) => [...list, { q: current, picked }]);
+              }}
+            >
+              Valider mes coches
+            </button>
+          )}
+          {locked && (
+            <div ref={followRef}>
+              <button
+                type="button"
+                className={primaryBtn}
+                onClick={() => {
+                  setAt((value) => value + 1);
+                  setPicked([]);
+                  setLocked(false);
+                }}
+              >
+                {at + 1 === chapter.questions.length ? "Voir le score" : "Question suivante"}
+                <ArrowRight className="ml-auto size-5" aria-hidden />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -503,7 +875,7 @@ function Choices({
             disabled={picked !== null}
             onClick={() => onPick(index)}
             className={cx(
-              "flex min-h-14 items-start gap-3 rounded-2xl border px-4 py-3 text-left text-base font-bold leading-snug",
+              "flex min-h-14 items-start gap-3 rounded-2xl border px-4 py-3 text-left text-lg font-bold leading-snug break-words",
               state === "idle" && "border-line bg-sheet text-ink hover:border-pine",
               state === "good" && "border-pine bg-pine-soft text-pine",
               state === "bad" && "border-clay bg-clay-soft text-clay",
@@ -718,7 +1090,7 @@ function SelectorLab() {
 
 function CodeBlock({ code }: { code: string }) {
   return (
-    <pre className="overflow-x-auto rounded-2xl bg-ink p-4 text-sm leading-relaxed text-on-pine">
+    <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-2xl bg-ink p-3 text-sm leading-relaxed text-on-pine sm:p-4">
       <code>{code}</code>
     </pre>
   );
@@ -734,12 +1106,12 @@ function Back({ onHome }: { onHome: () => void }) {
 }
 
 const primaryBtn =
-  "inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-pine px-4 py-3 text-base font-bold text-on-pine disabled:opacity-50";
+  "inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-pine px-4 py-3 text-lg font-bold text-on-pine disabled:opacity-50";
 const ghostBtn =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-sheet px-4 py-3 text-base font-bold text-ink disabled:opacity-50";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-sheet px-4 py-3 text-lg font-bold text-ink disabled:opacity-50";
 const clayBtn =
-  "inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border border-clay bg-clay-soft px-4 py-3 text-base font-bold text-clay";
+  "inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border border-clay bg-clay-soft px-4 py-3 text-lg font-bold text-clay";
 const rowBtn =
-  "flex w-full min-h-16 items-center gap-3 rounded-2xl border border-line bg-sheet px-4 py-4 text-left hover:border-pine";
+  "flex w-full min-h-16 items-center gap-3 rounded-2xl border border-line bg-sheet px-4 py-4 text-left text-lg hover:border-pine";
 const faceBtn =
   "flex min-h-64 w-full flex-col items-start justify-between gap-6 rounded-2xl border border-line bg-sheet px-5 py-6 text-left hover:border-pine";

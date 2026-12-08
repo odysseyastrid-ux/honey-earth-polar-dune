@@ -428,7 +428,7 @@ export const LESSONS: Lesson[] = [
   },
 ];
 
-export const QUIZ: QuizQ[] = [
+export const QUIZ: QuizQ[] = ([
   {
     id: "q1",
     topic: "www",
@@ -743,7 +743,7 @@ export const QUIZ: QuizQ[] = [
     answer: 1,
     why: "controls=\"controls\" crée les boutons du lecteur. Le format, lui, dépend des balises source.",
   },
-].concat(BANK);
+] satisfies QuizQ[]).concat(BANK);
 
 export const CARDS: Card[] = [
   { id: "c1", topic: "www", q: "Internet, en une phrase ?", a: "Un réseau de réseaux. Personne ne le possède en entier." },
