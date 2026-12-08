@@ -1,4 +1,5 @@
 import type { TopicId } from "@/revision/content";
+import { PLUS, type VraiFaux } from "@/revision/vingt";
 
 export type Slide = {
   id: string;
@@ -28,6 +29,7 @@ export type Chapter = {
   blurb: string;
   slides: Slide[];
   questions: MultiQ[];
+  vf: VraiFaux[];
 };
 
 export const LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
@@ -43,7 +45,7 @@ export function samePick(picked: number[], expected: number[]): boolean {
   return picked.every((n) => set.has(n));
 }
 
-export const CHAPTERS: Chapter[] = [
+const RAW: Array<Omit<Chapter, "vf">> = [
   {
     id: "www",
     title: "Web et Internet",
@@ -621,8 +623,17 @@ export const CHAPTERS: Chapter[] = [
   },
 ];
 
+export const CHAPTERS: Chapter[] = RAW.map((chapter) => ({
+  ...chapter,
+  questions: [...chapter.questions, ...PLUS[chapter.id].qcm],
+  vf: PLUS[chapter.id].vf,
+}));
+
 if (import.meta.env.DEV) {
   for (const chapter of CHAPTERS) {
+    if (chapter.questions.length !== 15 || chapter.vf.length !== 10) {
+      throw new Error(`Chapitre incomplet : ${chapter.id}`);
+    }
     for (const q of chapter.questions) {
       const n = new Set(q.trueIdx).size;
       const bad =

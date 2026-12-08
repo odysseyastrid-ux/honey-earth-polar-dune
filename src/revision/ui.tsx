@@ -130,7 +130,7 @@ function Home({
         <h1 className="font-display text-3xl leading-tight text-ink md:text-5xl">Avant 19 h, un bloc à la fois.</h1>
         <ExamClock />
         <p className="text-lg leading-relaxed text-muted">
-          10 minutes : une diapo, deux questions, puis tu t’arrêtes. Le reste est replié, pour ne pas avoir à choisir.
+          10 minutes : une diapo, deux questions, puis tu t’arrêtes. Les 100 questions sont dans Diapos : 15 QCM et 10 vrai ou faux par chapitre.
         </p>
       </header>
 
@@ -147,7 +147,7 @@ function Home({
                   done ? "border-pine bg-pine-soft text-pine" : "border-line bg-paper text-ink",
                 )}
               >
-                {done ? "Fait" : "À faire"}
+                {done ? "Fait" : "25 questions"}
                 <span className="mt-1 block text-base leading-snug">{chapter.title}</span>
               </li>
             );
@@ -156,6 +156,10 @@ function Home({
         <button type="button" onClick={onRush} className={primaryBtn}>
           10 minutes maintenant
           <ArrowRight className="ml-auto size-5" aria-hidden />
+        </button>
+        <button type="button" onClick={onExam} className={ghostBtn}>
+          <BookOpen className="size-5" aria-hidden />
+          4 chapitres, 25 questions
         </button>
         <div className="grid gap-3 md:grid-cols-3">
           <button type="button" onClick={onMemo} className={ghostBtn}>
@@ -294,7 +298,7 @@ function Learn({ topic, onHome }: { topic: TopicId | "all"; onHome: () => void }
             </button>
           )}
           <button type="button" className={ghostBtn} onClick={onHome}>
-            Retour à l’accueil
+            Diapos à l’accueil
           </button>
         </div>
       </div>
@@ -552,7 +556,7 @@ function Sheet({ onHome }: { onHome: () => void }) {
 function Exam({ onHome }: { onHome: () => void }) {
   const read = useStudy((s) => s.read);
   const [chapterId, setChapterId] = useState<TopicId | null>(null);
-  const [phase, setPhase] = useState<"slides" | "quiz">("slides");
+  const [phase, setPhase] = useState<"slides" | "pick" | "qcm" | "vf">("slides");
   const chapter = CHAPTERS.find((item) => item.id === chapterId) ?? null;
 
   if (!chapter) {
@@ -560,10 +564,10 @@ function Exam({ onHome }: { onHome: () => void }) {
       <div className="space-y-6">
         <Back onHome={onHome} />
         <header className="space-y-2">
-          <p className="text-sm font-bold text-pine">Avant de cocher</p>
-          <h1 className="font-display text-3xl leading-tight sm:text-4xl">Lis le chapitre.</h1>
+          <p className="text-sm font-bold text-pine">4 chapitres · 25 questions chacun</p>
+          <h1 className="font-display text-3xl leading-tight md:text-5xl">Lis la diapo. Puis tu réponds.</h1>
           <p className="text-lg leading-relaxed text-muted">
-            Les questions restent fermées tant que les diapos ne sont pas lues. Ensuite : lettres A à F, jusqu’à 4 coches.
+            15 QCM, lettres A à F. Ensuite 10 vrai ou faux. Une explication courte à chaque fois.
           </p>
         </header>
         <ul className="space-y-3">
@@ -582,7 +586,7 @@ function Exam({ onHome }: { onHome: () => void }) {
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-bold">{item.title}</span>
                     <span className="mt-1 block text-sm leading-snug text-muted">
-                      {item.slides.length} diapos · {item.questions.length} QCM · {item.blurb}
+                      {item.slides.length} diapos · 15 QCM · 10 vrai ou faux
                     </span>
                   </span>
                   {unlocked ? (
@@ -605,12 +609,38 @@ function Exam({ onHome }: { onHome: () => void }) {
         chapter={chapter}
         alreadyRead={read?.[chapter.id] === true}
         onBack={() => setChapterId(null)}
-        onQuiz={() => setPhase("quiz")}
+        onQuiz={() => setPhase("pick")}
       />
     );
   }
 
-  return <MultiQuiz chapter={chapter} onSlides={() => setPhase("slides")} onChapters={() => setChapterId(null)} />;
+  if (phase === "pick") {
+    return (
+      <div className="space-y-6">
+        <button type="button" onClick={() => setPhase("slides")} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ink">
+          <ArrowLeft className="size-4" aria-hidden />
+          Diapos
+        </button>
+        <header className="space-y-2">
+          <p className="text-sm font-bold text-pine">{chapter.title}</p>
+          <h1 className="font-display text-3xl leading-tight md:text-5xl">25 questions. Un seul mode à la fois.</h1>
+        </header>
+        <button type="button" className={primaryBtn} onClick={() => setPhase("qcm")}>
+          15 QCM, A à F
+          <ArrowRight className="ml-auto size-5" aria-hidden />
+        </button>
+        <button type="button" className={ghostBtn} onClick={() => setPhase("vf")}>
+          10 vrai ou faux
+        </button>
+      </div>
+    );
+  }
+
+  if (phase === "vf") {
+    return <VraiQuiz chapter={chapter} onPick={() => setPhase("pick")} />;
+  }
+
+  return <MultiQuiz chapter={chapter} onSlides={() => setPhase("pick")} onChapters={() => setChapterId(null)} />;
 }
 
 function speak(text: string) {
@@ -671,8 +701,9 @@ function SlideDeck({
           {chapter.title} · {slide.kicker}
         </p>
         <h1 className="font-display text-3xl leading-tight md:text-5xl">{slide.title}</h1>
+        <p className="text-xl font-bold leading-snug md:text-2xl">{slide.lines[0]}</p>
         <div className="space-y-4 text-lg leading-relaxed md:text-xl md:leading-8">
-          {slide.lines.map((line) => (
+          {slide.lines.slice(1).map((line) => (
             <p key={line}>{line}</p>
           ))}
         </div>
@@ -708,7 +739,7 @@ function SlideDeck({
           </div>
           {last && (
             <button type="button" className={primaryBtn} disabled={!allSeen && !alreadyRead} onClick={openQuiz}>
-              J’ai lu. Ouvrir le QCM
+              J’ai lu. 15 QCM ou 10 vrai ou faux
               <ArrowRight className="ml-auto size-5" aria-hidden />
             </button>
           )}
@@ -722,6 +753,100 @@ function SlideDeck({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function VraiQuiz({ chapter, onPick }: { chapter: Chapter; onPick: () => void }) {
+  const mark = useStudy((s) => s.mark);
+  const [at, setAt] = useState(0);
+  const [picked, setPicked] = useState<boolean | null>(null);
+  const [score, setScore] = useState(0);
+  const current = chapter.vf[at];
+
+  if (!current) {
+    return (
+      <div className="space-y-6">
+        <button type="button" onClick={onPick} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ink">
+          <ArrowLeft className="size-4" aria-hidden />
+          Choisir
+        </button>
+        <h1 className="font-display text-3xl leading-tight md:text-5xl tabular-nums">
+          {score} / {chapter.vf.length}
+        </h1>
+        <p className="text-lg leading-relaxed">
+          {score === chapter.vf.length ? "Les 10 sont justes." : "Relis la phrase en rouge dans ta tête, puis passe aux QCM si tu veux."}
+        </p>
+        <button type="button" className={primaryBtn} onClick={onPick}>
+          Retour au choix
+        </button>
+      </div>
+    );
+  }
+
+  const ok = picked !== null && picked === current.answer;
+
+  return (
+    <div className="space-y-6 pb-8">
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" onClick={onPick} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ink">
+          <ArrowLeft className="size-4" aria-hidden />
+          Choisir
+        </button>
+        <p className="text-sm font-bold tabular-nums text-muted">
+          Vrai ou faux {at + 1} / {chapter.vf.length}
+        </p>
+      </div>
+      <p className="text-sm font-bold text-pine">{chapter.title}</p>
+      <h1 className="font-display text-3xl leading-tight md:text-5xl">{current.prompt}</h1>
+      <div className="grid grid-cols-2 gap-3">
+        {[true, false].map((value) => {
+          const label = value ? "Vrai" : "Faux";
+          const state =
+            picked === null ? "idle" : value === current.answer ? "good" : value === picked ? "bad" : "dim";
+          return (
+            <button
+              key={label}
+              type="button"
+              disabled={picked !== null}
+              onClick={() => {
+                setPicked(value);
+                const correct = value === current.answer;
+                mark(`vf:${current.id}`, correct);
+                if (correct) setScore((n) => n + 1);
+              }}
+              className={cx(
+                "min-h-16 rounded-2xl border text-xl font-bold",
+                state === "idle" && "border-line bg-sheet text-ink",
+                state === "good" && "border-pine bg-pine-soft text-pine",
+                state === "bad" && "border-clay bg-clay-soft text-clay",
+                state === "dim" && "border-line bg-sheet text-muted",
+              )}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+      {picked !== null && (
+        <div role="status" className={cx("rounded-2xl border px-4 py-3", ok ? "border-pine bg-pine-soft" : "border-clay bg-clay-soft")}>
+          <p className="font-bold">{ok ? "Juste." : current.answer ? "C’était vrai." : "C’était faux."}</p>
+          <p className="mt-1 text-lg leading-relaxed">{current.why}</p>
+        </div>
+      )}
+      {picked !== null && (
+        <button
+          type="button"
+          className={primaryBtn}
+          onClick={() => {
+            setAt((n) => n + 1);
+            setPicked(null);
+          }}
+        >
+          {at + 1 === chapter.vf.length ? "Voir le score" : "Phrase suivante"}
+          <ArrowRight className="ml-auto size-5" aria-hidden />
+        </button>
+      )}
     </div>
   );
 }
@@ -809,10 +934,10 @@ function MultiQuiz({
       <div className="flex items-center justify-between gap-3">
         <button type="button" onClick={onSlides} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ink">
           <ArrowLeft className="size-4" aria-hidden />
-          Diapos
+          Retour
         </button>
         <p className="text-sm font-bold tabular-nums text-muted">
-          {at + 1} / {chapter.questions.length}
+          QCM {at + 1} / {chapter.questions.length}
         </p>
       </div>
       <p className="text-sm font-bold text-pine">{chapter.title}</p>
