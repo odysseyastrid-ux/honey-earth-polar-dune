@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révision INF4123 - Examen Final</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --accent: #10b981;
+  --accent-dark: #059669;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --border: #e2e8f0;
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --radius: 12px;
+}
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background 0.3s, color 0.3s;
+}
+.container { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow);
+}
+h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+.theme-toggle, .nav-btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.theme-toggle:hover, .nav-btn:hover { background: var(--accent-dark); }
+nav {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+.tab {
+  padding: 0.6rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.tab.active, .tab:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.section { display: none; }
+.section.active { display: block; }
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+.card h2 { margin-top: 0; color: var(--accent); }
+.card h3 { margin-top: 1.5rem; }
+.progress-bar {
+  height: 12px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 1rem 0;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.5s;
+}
+.quiz-question {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.option {
+  display: block;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.option:hover { border-color: var(--accent); }
+.option.correct { background: #d1fae5; border-color: var(--accent); color: #065f46; }
+.option.wrong { background: #fee2e2; border-color: var(--danger); color: #991b1b; }
+[data-theme="dark"] .option.correct { background: #064e3b; color: #6ee7b7; }
+[data-theme="dark"] .option.wrong { background: #7f1d1d; color: #fca5a5; }
+.flashcard {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  cursor: pointer;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 1rem 0;
+  transition: transform 0.2s;
+}
+.flashcard:hover { transform: scale(1.02); }
+.flashcard.flipped { background: var(--accent); color: white; }
+.btn-group { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+.btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn.secondary { background: var(--muted); }
+.btn:hover { opacity: 0.9; }
+code, pre {
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}
+pre {
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+  border-radius: 8px;
+}
+.highlight { background: #fef3c7; padding: 0.2rem 0.4rem; border-radius: 4px; }
+[data-theme="dark"] .highlight { background: #78350f; }
+.badge {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.key-point {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  border-left: 4px solid var(--accent);
+  padding: 1rem;
+  border-radius: 0 8px 8px 0;
+  margin: 1rem 0;
+}
+[data-theme="dark"] .key-point {
+  background: linear-gradient(135deg, #064e3b, #065f46);
+}
+footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 600px) {
+  header { flex-direction: column; gap: 0.5rem; }
+  .container { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Révision INF4123 • Examen Final</h1>
+  <button class="theme-toggle" onclick="toggleTheme()">🌙 Mode sombre</button>
+</header>
+
+<div class="container">
+  <div class="progress-container">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span>Progression globale</span>
+      <span id="progress-text">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <nav id="nav">
+    <button class="tab active" data-tab="accueil">Accueil</button>
+    <button class="tab" data-tab="www">WWW & Internet</button>
+    <button class="tab" data-tab="html1">HTML Bases</button>
+    <button class="tab" data-tab="html2">HTML Avancé</button>
+    <button class="tab" data-tab="forms">Formulaires</button>
+    <button class="tab" data-tab="media">Audio & Vidéo</button>
+    <button class="tab" data-tab="css">CSS</button>
+    <button class="tab" data-tab="quiz">Quiz</button>
+    <button class="tab" data-tab="flash">Flashcards</button>
+  </nav>
+
+  <!-- ACCUEIL -->
+  <section id="accueil" class="section active">
+    <div class="card">
+      <h2>🎯 Examen final – 08 décembre</h2>
+      <p><strong>Livre fermé.</strong> Révision de tout le matériel depuis le début + explications en classe.</p>
+      <div class="key-point">
+        Le professeur a précisé : il y aura <strong>1 à 2 questions très simples</strong> sur le fichier <em>Introduction WWW</em>.
+      </div>
+      <p>Ce site est conçu pour l’ADHD : sections courtes, visuelles, interactives, avec progression sauvegardée.</p>
+      <div class="grid">
+        <div class="card" style="margin:0;">
+          <h3>Sections principales</h3>
+          <ul>
+            <li>Introduction WWW</li>
+            <li>HTML Partie 1 & 2</li>
+            <li>Formulaires</li>
+            <li>CSS</li>
+            <li>Quiz & Flashcards</li>
+          </ul>
+        </div>
+        <div class="card" style="margin:0;">
+          <h3>Conseil ADHD</h3>
+          <p>Fais des sessions de 20-25 min. Utilise les onglets pour naviguer rapidement. Le mode sombre réduit la fatigue visuelle.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>⚡ Points clés à retenir</h2>
+      <div class="key-point"><strong>WWW ≠ Internet</strong> — Le Web est un service qui tourne sur Internet (documents hypertextes via HTTP).</div>
+      <div class="key-point"><strong>HTML</strong> = structure + contenu. La présentation se fait avec <strong>CSS</strong>.</div>
+      <div class="key-point"><strong>Balises sémantiques</strong> : utilise <code><strong></code> et <code><em></code> plutôt que <code><b></code> et <code><i></code>.</div>
+      <div class="key-point">Toujours valider son HTML sur <a href="https://validator.w3.org" target="_blank">validator.w3.org</a>.</div>
+    </div>
+  </section>
+
+  <!-- WWW -->
+  <section id="www" class="section">
+    <div class="card">
+      <h2>🌐 Introduction WWW</h2>
+      <h3>Internet vs WWW</h3>
+      <p><strong>Internet</strong> : réseau mondial de réseaux (réseau de réseaux). Personne ne le possède. Infrastructure physique qui connecte les réseaux.</p>
+      <p><strong>WWW (World Wide Web)</strong> : système de documents hypertextes interconnectés accessibles via Internet. Créé par Tim Berners-Lee en 1991. Mis dans le domaine public par le CERN en 1993.</p>
+      <div class="key-point">VRAI ou FAUX : WWW = Internet ? → <strong>FAUX</strong>. Le Web n’est qu’une partie d’Internet.</div>
+      <h3>Ce que le Web est</h3>
+      <ul>
+        <li>Un moyen d’accéder aux informations via Internet</li>
+        <li>Un modèle de partage d’informations construit au-dessus d’Internet</li>
+        <li>L’un des moyens de diffuser l’information sur Internet</li>
+      </ul>
+      <h3>Composants</h3>
+      <ul>
+        <li><strong>Page Web</strong> : document HTML</li>
+        <li><strong>Fureteur (navigateur)</strong> : client qui affiche les pages</li>
+        <li><strong>Serveur Web</strong> : héberge les pages et répond aux requêtes</li>
+      </ul>
+      <h3>HTTP</h3>
+      <p><strong>Hypertext Transfer Protocol</strong> — protocole d’application pour les systèmes d’information distribués, collaboratifs et hypermédia. Fondement de la communication de données pour le WWW.</p>
+      <h3>Transaction HTTP basique</h3>
+      <ol>
+        <li>Requête URL (ex: http://music.uweb.edu/iommi.html)</li>
+        <li>Le corps de l’URL et les fichiers images sont transférés dans le cache du navigateur</li>
+        <li>Le navigateur commence à utiliser le code HTTP</li>
+        <li>Les fichiers images sont transférés dans le cache → page complète</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- HTML BASES -->
+  <section id="html1" class="section">
+    <div class="card">
+      <h2>🏷️ HTML – Bases & Structure</h2>
+      <h3>Évolution</h3>
+      <ul>
+        <li>1995 : HTML 2.0</li>
+        <li>1997 : HTML 3.2 (guerres de navigateurs)</li>
+        <li>1999 : HTML 4.0 → introduction des feuilles de style</li>
+        <li>2000 : XHTML 1.0</li>
+        <li>2014 : HTML5</li>
+      </ul>
+      <div class="key-point">HTML sert à spécifier le <strong>contenu</strong> et la <strong>structure</strong>. La présentation se fait avec CSS.</div>
+      <h3>Structure de base</h3>
+      <pre><!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Titre du document</title>
+</head>
+<body>
+  <p>Hello World!</p>
+</body>
+</html></pre>
+      <h3>Syntaxe</h3>
+      <ul>
+        <li>Balise ouvrante + contenu + balise fermante : <code><p>texte</p></code></li>
+        <li>Balises vides : <code><br /></code>, <code><img /></code>, <code><hr /></code></li>
+        <li>Attributs : <code><html lang="fr"></code></li>
+        <li>Commentaires : <code><!-- commentaire --></code></li>
+      </ul>
+      <h3>Balises de texte courantes</h3>
+      <ul>
+        <li><code><p></code> paragraphe (ajoute une ligne vide)</li>
+        <li><code><br /></code> saut de ligne</li>
+        <li><code><h1></code> à <code><h6></code> titres</li>
+        <li><code><strong></code> mise en valeur forte (gras)</li>
+        <li><code><em></code> mise en valeur (italique)</li>
+        <li><code><blockquote></code> citation longue</li>
+        <li><code><pre></code> texte préformaté (garde les espaces)</li>
+      </ul>
+      <div class="key-point"><code><b></code> et <code><i></code> sont déconseillés → utilise <code><strong></code> et <code><em></code>.</div>
+    </div>
+  </section>
+
+  <!-- HTML AVANCÉ -->
+  <section id="html2" class="section">
+    <div class="card">
+      <h2>🔗 HTML – Liens, Images, Listes, Tableaux</h2>
+      <h3>Liens <code><a></code></h3>
+      <ul>
+        <li>URL absolue : <code><a href="https://example.com">Lien</a></code></li>
+        <li>Relative : <code><a href="page.html">Lien</a></code></li>
+        <li>Interne (ancre) : <code><a href="#section">Aller à</a></code> + <code><h2 id="section"></code></li>
+        <li>Email : <code><a href="mailto:user@example.com">Email</a></code></li>
+      </ul>
+      <h3>Images <code><img></code></h3>
+      <p>Attributs obligatoires : <code>src</code> et <code>alt</code>.</p>
+      <pre><img src="image.jpg" alt="Description" width="200" height="200"></pre>
+      <p>Formats : GIF (256 couleurs), JPEG (meilleure compression), PNG (sans perte).</p>
+      <h3>Listes</h3>
+      <ul>
+        <li><code><ul></code> liste non ordonnée (puces)</li>
+        <li><code><ol></code> liste ordonnée (numérotée)</li>
+        <li><code><li></code> élément de liste</li>
+        <li><code><dl></code>, <code><dt></code>, <code><dd></code> liste de définitions</li>
+      </ul>
+      <h3>Tableaux</h3>
+      <pre><table border="1">
+  <caption>Titre</caption>
+  <tr>
+    <th>En-tête</th>
+    <td>Donnée</td>
+  </tr>
+</table></pre>
+      <p><code>colspan</code> : fusionne des colonnes. <code>rowspan</code> : fusionne des lignes.</p>
+      <h3>Entités de caractères</h3>
+      <p><code>&amp;</code> → &, <code>&lt;</code> → <, <code>&gt;</code> → >, <code>&nbsp;</code> → espace insécable, <code>"</code> → "</p>
+    </div>
+  </section>
+
+  <!-- FORMULAIRES -->
+  <section id="forms" class="section">
+    <div class="card">
+      <h2>📝 Formulaires HTML</h2>
+      <p>Les formulaires permettent l’interaction avec l’utilisateur. La balise <code><form></code> est le conteneur.</p>
+      <pre><form action="traitement.php" method="post">
+  <!-- éléments ici -->
+</form></pre>
+      <h3>Éléments courants</h3>
+      <ul>
+        <li><strong>Texte</strong> : <code><input type="text" name="nom"></code></li>
+        <li><strong>Mot de passe</strong> : <code><input type="password" name="mdp"></code></li>
+        <li><strong>Zone multiligne</strong> : <code><textarea name="adresse" rows="4" cols="30"></textarea></code></li>
+        <li><strong>Liste déroulante</strong> : <code><select name="cafe"><option value="reg">Régulier</option></select></code></li>
+        <li><strong>Case à cocher</strong> : <code><input type="checkbox" name="cafe" value="reg"></code></li>
+        <li><strong>Bouton radio</strong> : <code><input type="radio" name="cafe" value="reg"></code></li>
+        <li><strong>Submit / Reset</strong> : <code><input type="submit" value="Envoyer"></code> / <code><input type="reset"></code></li>
+      </ul>
+      <div class="key-point">Toujours associer un <code><label></code> pour l’accessibilité.</div>
+      <p>Pour que le formulaire fasse quelque chose de dynamique, il faut JavaScript ou PHP côté serveur.</p>
+    </div>
+  </section>
+
+  <!-- MEDIA -->
+  <section id="media" class="section">
+    <div class="card">
+      <h2>🎵 Audio & Vidéo HTML5</h2>
+      <h3><audio></h3>
+      <pre><audio controls>
+  <source src="audio.mp3" type="audio/mpeg">
+  <source src="audio.ogg" type="audio/ogg">
+  Votre navigateur ne supporte pas l’audio.
+</audio></pre>
+      <p>Formats supportés : MP3, Wav, Ogg (selon les navigateurs).</p>
+      <h3><video></h3>
+      <pre><video width="600" height="400" controls>
+  <source src="video.mp4" type="video/mp4">
+  <source src="video.webm" type="video/webm">
+  Votre navigateur ne supporte pas la vidéo.
+</video></pre>
+      <p>Attributs utiles : <code>controls</code>, <code>autoplay</code>, <code>loop</code>, <code>muted</code>, <code>poster</code>, <code>preload</code>.</p>
+    </div>
+  </section>
+
+  <!-- CSS -->
+  <section id="css" class="section">
+    <div class="card">
+      <h2>🎨 CSS – Feuilles de style en cascade</h2>
+      <div class="key-point"><strong>Page Web = HTML5 + CSS</strong><br>HTML définit le contenu, CSS définit la présentation.</div>
+      <h3>Avantages</h3>
+      <ul>
+        <li>Réutilisation du code</li>
+        <li>Plusieurs habillages possibles</li>
+        <li>Styles centralisés → plus facile à maintenir</li>
+        <li>Séparation contenu / présentation</li>
+      </ul>
+      <h3>Syntaxe</h3>
+      <pre>sélecteur {
+  propriété: valeur;
+  propriété: valeur;
+}</pre>
+      <h3>Niveaux</h3>
+      <ul>
+        <li><strong>Inline</strong> : <code>style="color:red;"</code> (à éviter)</li>
+        <li><strong>Document</strong> : dans <code><style></code> dans le <code><head></code></li>
+        <li><strong>Externe</strong> : fichier .css lié avec <code><link rel="stylesheet" href="style.css"></code></li>
+      </ul>
+      <h3>Sélecteurs</h3>
+      <ul>
+        <li>Élément : <code>h1 { color: blue; }</code></li>
+        <li>Classe : <code>.vente { color: red; }</code> → <code>class="vente"</code></li>
+        <li>ID : <code>#section14 { font-size: 20px; }</code> → <code>id="section14"</code></li>
+        <li>Groupés : <code>h1, h2, h3 { color: green; }</code></li>
+      </ul>
+      <h3>Propriétés importantes</h3>
+      <ul>
+        <li><code>font-family</code>, <code>font-size</code>, <code>font-weight</code>, <code>font-style</code></li>
+        <li><code>color</code>, <code>background-color</code></li>
+        <li><code>margin</code>, <code>padding</code>, <code>border</code></li>
+        <li><code>text-align</code>, <code>text-decoration</code></li>
+      </ul>
+      <h3>Styles de liens</h3>
+      <pre>a:link { color: #880000; }
+a:visited { color: #00FF00; }
+a:hover { color: #FF00FF; }
+a:active { color: #0000FF; }</pre>
+      <div class="key-point"><strong>Ordre obligatoire</strong> : <code>a:hover</code> après <code>a:link</code> et <code>a:visited</code>, et <code>a:active</code> après <code>a:hover</code>.</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="section">
+    <div class="card">
+      <h2>🧠 Quiz de révision</h2>
+      <div id="quiz-container"></div>
+      <div class="btn-group">
+        <button class="btn" onclick="startQuiz()">Commencer / Recommencer</button>
+        <button class="btn secondary" onclick="checkQuiz()">Vérifier les réponses</button>
+      </div>
+      <div id="quiz-result" style="margin-top:1rem; font-weight:600;"></div>
+    </div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section id="flash" class="section">
+    <div class="card">
+      <h2>🃏 Flashcards</h2>
+      <div id="flashcard" class="flashcard" onclick="flipCard()">Clique pour commencer</div>
+      <div class="btn-group">
+        <button class="btn secondary" onclick="prevCard()">← Précédent</button>
+        <button class="btn" onclick="nextCard()">Suivant →</button>
+      </div>
+      <p id="card-counter" style="text-align:center; color:var(--muted);"></p>
+    </div>
+  </section>
+</div>
+
+<footer>
+  Bonne chance pour ton examen INF4123 ! 🍀<br>
+  Site de révision interactif – conçu pour rester concentré.
+</footer>
+
+<script>
+let progress = JSON.parse(localStorage.getItem('inf4123-progress') || '{"visited":[]}');
+const sections = ['accueil','www','html1','html2','forms','media','css','quiz','flash'];
+
+function updateProgress() {
+  const pct = Math.round((progress.visited.length / sections.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = pct + '%';
+  localStorage.setItem('inf4123-progress', JSON.stringify(progress));
+}
+
+function markVisited(tab) {
+  if (!progress.visited.includes(tab)) {
+    progress.visited.push(tab);
+    updateProgress();
+  }
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    markVisited(btn.dataset.tab);
+  });
+});
+
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? '' : 'dark');
+  document.querySelector('.theme-toggle').textContent = isDark ? '🌙 Mode sombre' : '☀️ Mode clair';
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+
+if (localStorage.getItem('theme') === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  document.querySelector('.theme-toggle').textContent = '☀️ Mode clair';
+}
+
+// QUIZ
+const questions = [
+  {
+    q: "Le WWW et Internet sont-ils la même chose ?",
+    options: ["Vrai", "Faux"],
+    answer: 1,
+    explanation: "Faux. Le Web est un service qui tourne sur Internet."
+  },
+  {
+    q: "Qui a créé le World Wide Web ?",
+    options: ["Bill Gates", "Tim Berners-Lee", "Steve Jobs", "Mark Zuckerberg"],
+    answer: 1,
+    explanation: "Tim Berners-Lee en 1991."
+  },
+  {
+    q: "Quelle balise est recommandée pour mettre du texte en gras ?",
+    options: ["<b>", "<strong>", "<bold>", "<em>"],
+    answer: 1,
+    explanation: "<strong> est sémantique. <b> est déconseillé."
+  },
+  {
+    q: "Quel attribut est obligatoire sur une balise <img> ?",
+    options: ["src et alt", "src seulement", "alt seulement", "width et height"],
+    answer: 0,
+    explanation: "src (source) et alt (texte alternatif) sont requis."
+  },
+  {
+    q: "Comment lier une feuille de style externe ?",
+    options: ["<style href='style.css'>", "<link rel='stylesheet' href='style.css'>", "<css src='style.css'>", "<import style.css>"],
+    answer: 1,
+    explanation: "On utilise la balise <link> dans le <head>."
+  },
+  {
+    q: "Dans quel ordre doivent apparaître les styles de liens ?",
+    options: ["hover → link → visited → active", "link → visited → hover → active", "active → hover → link → visited", "visited → link → active → hover"],
+    answer: 1,
+    explanation: "LVHA : Link, Visited, Hover, Active."
+  },
+  {
+    q: "Quelle balise contient les éléments d’un formulaire ?",
+    options: ["<input>", "<form>", "<fieldset>", "<div>"],
+    answer: 1,
+    explanation: "<form> est le conteneur principal."
+  },
+  {
+    q: "HTTP signifie :",
+    options: ["HyperText Transfer Protocol", "High Transfer Text Protocol", "Hyperlink Transfer Protocol", "Home Text Transfer Protocol"],
+    answer: 0,
+    explanation: "Hypertext Transfer Protocol."
+  }
+];
+
+let currentQuiz = [];
+
+function startQuiz() {
+  currentQuiz = [...questions].sort(() => Math.random() - 0.5).slice(0, 6);
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = currentQuiz.map((q, i) => `
+    <div class="quiz-question" data-index="${i}">
+      <p><strong>${i+1}. ${q.q}</strong></p>
+      ${q.options.map((opt, j) => `
+        <label class="option" data-value="${j}">
+          <input type="radio" name="q${i}" value="${j}" style="margin-right:0.5rem;"> ${opt}
+        </label>
+      `).join('')}
+    </div>
+  `).join('');
+  document.getElementById('quiz-result').textContent = '';
+}
+
+function checkQuiz() {
+  let score = 0;
+  document.querySelectorAll('.quiz-question').forEach((el, i) => {
+    const selected = el.querySelector('input:checked');
+    const options = el.querySelectorAll('.option');
+    options.forEach(o => o.classList.remove('correct', 'wrong'));
+    if (selected) {
+      const val = parseInt(selected.value);
+      if (val === currentQuiz[i].answer) {
+        score++;
+        options[val].classList.add('correct');
+      } else {
+        options[val].classList.add('wrong');
+        options[currentQuiz[i].answer].classList.add('correct');
+      }
+    } else {
+      options[currentQuiz[i].answer].classList.add('correct');
+    }
+  });
+  document.getElementById('quiz-result').innerHTML = `Score : ${score}/${currentQuiz.length} — ${score >= currentQuiz.length * 0.7 ? 'Excellent ! 🎉' : 'Continue à réviser 💪'}`;
+}
+
+// FLASHCARDS
+const cards = [
+  { front: "WWW = ?", back: "World Wide Web (créé par Tim Berners-Lee en 1991)" },
+  { front: "Internet appartient à qui ?", back: "Personne. C’est un réseau de réseaux." },
+  { front: "Différence WWW / Internet ?", back: "Le Web est un service (documents hypertextes) qui tourne sur Internet." },
+  { front: "HTML sert à définir...", back: "Le contenu et la structure (pas la présentation)." },
+  { front: "CSS sert à...", back: "Définir la présentation / l’apparence." },
+  { front: "Balise recommandée pour le gras ?", back: "<strong> (pas <b>)" },
+  { front: "Balise recommandée pour l’italique ?", back: "<em> (pas <i>)" },
+  { front: "Attributs obligatoires de <img> ?", back: "src et alt" },
+  { front: "Comment lier un CSS externe ?", back: "<link rel='stylesheet' href='style.css'>" },
+  { front: "Ordre des pseudo-classes de liens ?", back: "a:link → a:visited → a:hover → a:active (LVHA)" },
+  { front: "Conteneur d’un formulaire ?", back: "<form> ... </form>" },
+  { front: "HTTP signifie ?", back: "Hypertext Transfer Protocol" },
+  { front: "rowspan vs colspan ?", back: "rowspan = fusionne des lignes | colspan = fusionne des colonnes" },
+  { front: "Où valider son HTML ?", back: "https://validator.w3.org" },
+  { front: "Page Web = ?", back: "HTML5 + CSS" }
+];
+
+let cardIndex = 0;
+let flipped = false;
+
+function showCard() {
+  const card = document.getElementById('flashcard');
+  card.classList.remove('flipped');
+  card.innerHTML = cards[cardIndex].front;
+  flipped = false;
+  document.getElementById('card-counter').textContent = `${cardIndex + 1} / ${cards.length}`;
+}
+
+function flipCard() {
+  const card = document.getElementById('flashcard');
+  if (!flipped) {
+    card.innerHTML = cards[cardIndex].back;
+    card.classList.add('flipped');
+    flipped = true;
+  } else {
+    card.innerHTML = cards[cardIndex].front;
+    card.classList.remove('flipped');
+    flipped = false;
+  }
+}
+
+function nextCard() {
+  cardIndex = (cardIndex + 1) % cards.length;
+  showCard();
+}
+
+function prevCard() {
+  cardIndex = (cardIndex - 1 + cards.length) % cards.length;
+  showCard();
+}
+
+showCard();
+updateProgress();
+markVisited('accueil');
+</script>
+</body>
+</html>

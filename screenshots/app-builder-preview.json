@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Livre fermé",
+      "hasCanvas": false,
+      "bodyTextLen": 627,
+      "bodyTextHash": "05ac1ff4a5afc6e717c21f44b56401c1653c16a69c6e5265642c66d884aee2ad",
+      "bodyTextPrefix": "INF4123 · livre fermé · 8 décembre Tu cliques, ça répond. 18 écr",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Livre fermé",
+      "hasCanvas": false,
+      "bodyTextLen": 627,
+      "bodyTextHash": "05ac1ff4a5afc6e717c21f44b56401c1653c16a69c6e5265642c66d884aee2ad",
+      "bodyTextPrefix": "INF4123 · livre fermé · 8 décembre Tu cliques, ça répond. 18 écr",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
