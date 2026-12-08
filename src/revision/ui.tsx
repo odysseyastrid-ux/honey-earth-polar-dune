@@ -33,9 +33,9 @@ import {
 } from "@/revision/content";
 import { useStudy } from "@/revision/store";
 import { ExamClock, nextChapterTitle, Rush } from "@/revision/rush";
-import { Calm, Memo, Room } from "@/revision/tools";
+import { Calm, Memo, ProfSheets, Room } from "@/revision/tools";
 
-type View = "home" | "learn" | "cards" | "quiz" | "sheet" | "exam" | "rush" | "memo" | "calm" | "room";
+type View = "home" | "learn" | "cards" | "quiz" | "sheet" | "exam" | "rush" | "memo" | "calm" | "room" | "prof";
 
 function cx(...parts: Array<string | false | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -79,8 +79,10 @@ export function StudyApp() {
             onMemo={() => setView("memo")}
             onCalm={() => setView("calm")}
             onRoom={() => setView("room")}
+            onProf={() => setView("prof")}
           />
         )}
+        {view === "prof" && <ProfSheets onHome={goHome} />}
         {view === "rush" && <Rush onHome={goHome} />}
         {view === "memo" && <Memo onHome={goHome} onRush={() => setView("rush")} />}
         {view === "calm" && <Calm onHome={goHome} onRush={() => setView("rush")} />}
@@ -107,6 +109,7 @@ function Home({
   onMemo,
   onCalm,
   onRoom,
+  onProf,
 }: {
   onLearn: (topic: TopicId | "all") => void;
   onSprint: () => void;
@@ -117,6 +120,7 @@ function Home({
   onMemo: () => void;
   onCalm: () => void;
   onRoom: () => void;
+  onProf: () => void;
 }) {
   const known = useStudy((s) => s.known);
   const reset = useStudy((s) => s.reset);
@@ -157,8 +161,11 @@ function Home({
           10 minutes maintenant
           <ArrowRight className="ml-auto size-5" aria-hidden />
         </button>
+        <button type="button" onClick={onProf} className={primaryBtn}>
+          Fiche du prof : WWW
+          <ArrowRight className="ml-auto size-5" aria-hidden />
+        </button>
         <button type="button" onClick={onExam} className={ghostBtn}>
-          <BookOpen className="size-5" aria-hidden />
           4 chapitres, 25 questions
         </button>
         <div className="grid gap-3 md:grid-cols-3">

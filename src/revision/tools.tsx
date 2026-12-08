@@ -157,3 +157,166 @@ export function Room({ onHome }: { onHome: () => void }) {
     </div>
   );
 }
+
+const WWW = [
+  { q: "Internet ?", a: "Un réseau de réseaux. Personne ne le possède." },
+  { q: "Web = Internet ?", a: "Faux. Le Web est un service posé sur Internet." },
+  { q: "Les trois noms ?", a: "WWW, le Web, W3. La même chose." },
+  { q: "Qui, et quand ?", a: "Berners-Lee, 1991. Ensuite le CERN libère le code." },
+  { q: "HTTP ?", a: "Le protocole qui porte les pages. Pas un langage." },
+] as const;
+
+const AUTRES = [
+  {
+    title: "HTML",
+    rows: [
+      ["Rôle", "Contenu et structure. La couleur, c’est CSS."],
+      ["Dates", "2001 : XHTML 1.1 sans frames. 2014 : HTML 5."],
+      ["Gras", "strong, pas b. em, pas i."],
+      ["Tableau", "colspan = colonnes. rowspan = lignes."],
+      ["Image", "src et alt, les deux."],
+    ],
+  },
+  {
+    title: "Formulaires",
+    rows: [
+      ["Envoi", "action. Pas href."],
+      ["Choix", "radio = un seul. checkbox = plusieurs."],
+      ["Zone", "textarea : cols. Pas column."],
+      ["Audio", "IE : MP3 seul. Safari : pas l’Ogg."],
+      ["Vidéo", "IE et Safari : MP4 seul. Opera : pas le MP4."],
+    ],
+  },
+  {
+    title: "CSS",
+    rows: [
+      ["À éviter", "Le style en ligne."],
+      ["Unité", "1.5em collé. 1.5 em est faux."],
+      ["Graisse", "bold. Pas border."],
+      ["Liens", "link, visited, hover, active. LoVe HAte."],
+      ["Mauvais sélecteur", "p#section14 ne colore pas un h2."],
+    ],
+  },
+] as const;
+
+export function ProfSheets({ onHome }: { onHome: () => void }) {
+  const [step, setStep] = useState<"note" | "fiche" | "rappel" | "autres">("note");
+  const [open, setOpen] = useState<number | null>(null);
+  const [sheet, setSheet] = useState(0);
+  const block = AUTRES[sheet]!;
+
+  return (
+    <div className="space-y-6">
+      <Back onHome={onHome} label="Accueil" />
+
+      {step === "note" && (
+        <>
+          <article className="space-y-4 rounded-3xl border border-line bg-sheet px-5 py-6 md:px-12 md:py-10">
+            <p className="text-sm font-bold text-pine">Consigne de Mohamed Taleb · 18 novembre 2026</p>
+            <h1 className="font-display text-3xl leading-tight md:text-5xl">1 ou 2 questions. Très simples.</h1>
+            <p className="text-lg leading-relaxed md:text-xl">
+              Il faut lire introduction_WWW.pdf. Ce n’est pas le gros du contrôle. Cinq phrases suffisent.
+            </p>
+          </article>
+          <button type="button" className={primaryBtn} onClick={() => setStep("fiche")}>
+            Voir la fiche
+            <ArrowRight className="ml-auto size-5" aria-hidden />
+          </button>
+        </>
+      )}
+
+      {step === "fiche" && (
+        <>
+          <p className="text-sm font-bold text-pine">Fiche WWW · 5 lignes</p>
+          <h1 className="font-display text-3xl leading-tight md:text-5xl">Seulement ça.</h1>
+          <dl className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-sheet">
+            {WWW.map((row) => (
+              <div key={row.q} className="grid gap-1 px-5 py-4 md:grid-cols-[12rem_1fr] md:px-8">
+                <dt className="text-base font-bold text-pine">{row.q}</dt>
+                <dd className="text-lg leading-relaxed">{row.a}</dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" className={ghostBtn} onClick={() => speak(WWW.map((row) => `${row.q} ${row.a}`).join(" "))}>
+            <Volume2 className="size-5" aria-hidden />
+            Écouter la fiche
+          </button>
+          <button
+            type="button"
+            className={primaryBtn}
+            onClick={() => {
+              setOpen(null);
+              setStep("rappel");
+            }}
+          >
+            Cacher, et redire
+            <ArrowRight className="ml-auto size-5" aria-hidden />
+          </button>
+        </>
+      )}
+
+      {step === "rappel" && (
+        <>
+          <article className="space-y-3 rounded-3xl border border-line bg-sheet px-5 py-6 md:px-12">
+            <p className="text-sm font-bold text-pine">Comment la retenir</p>
+            <h1 className="font-display text-3xl leading-tight md:text-5xl">Une route. Une bibliothèque dessus.</h1>
+            <p className="text-lg leading-relaxed">
+              La route, c’est Internet. La bibliothèque, c’est le Web. La route n’est pas la bibliothèque.
+            </p>
+            <p className="text-lg font-bold">Dis à voix haute : réseau, pas pareil, 1991, HTTP.</p>
+          </article>
+          <ul className="space-y-3">
+            {WWW.map((row, index) => (
+              <li key={row.q}>
+                <button
+                  type="button"
+                  className="w-full rounded-2xl border border-line bg-sheet px-4 py-4 text-left"
+                  onClick={() => setOpen(open === index ? null : index)}
+                >
+                  <span className="block text-lg font-bold">{row.q}</span>
+                  {open === index ? (
+                    <span className="mt-2 block text-lg leading-relaxed text-pine">{row.a}</span>
+                  ) : (
+                    <span className="mt-1 block text-sm text-muted">Dis-le, puis touche pour vérifier.</span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className={primaryBtn} onClick={() => setStep("autres")}>
+            Les 3 autres fiches
+            <ArrowRight className="ml-auto size-5" aria-hidden />
+          </button>
+        </>
+      )}
+
+      {step === "autres" && (
+        <>
+          <p className="text-sm font-bold tabular-nums text-pine">
+            Fiche {sheet + 1} / {AUTRES.length} · hors consigne WWW
+          </p>
+          <h1 className="font-display text-3xl leading-tight md:text-5xl">{block.title}</h1>
+          <p className="text-lg">Cinq lignes. Ferme les yeux, redis-en une, rouvre.</p>
+          <dl className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-sheet">
+            {block.rows.map(([term, def]) => (
+              <div key={term} className="grid gap-1 px-5 py-4 md:grid-cols-[12rem_1fr]">
+                <dt className="text-base font-bold text-pine">{term}</dt>
+                <dd className="text-lg leading-relaxed">{def}</dd>
+              </div>
+            ))}
+          </dl>
+          {sheet < AUTRES.length - 1 ? (
+            <button type="button" className={primaryBtn} onClick={() => setSheet((n) => n + 1)}>
+              Fiche suivante
+              <ArrowRight className="ml-auto size-5" aria-hidden />
+            </button>
+          ) : (
+            <button type="button" className={primaryBtn} onClick={onHome}>
+              J’ai les quatre fiches
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
