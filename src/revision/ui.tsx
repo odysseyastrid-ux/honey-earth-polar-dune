@@ -33,8 +33,9 @@ import {
 } from "@/revision/content";
 import { useStudy } from "@/revision/store";
 import { ExamClock, nextChapterTitle, Rush } from "@/revision/rush";
+import { Calm, Memo, Room } from "@/revision/tools";
 
-type View = "home" | "learn" | "cards" | "quiz" | "sheet" | "exam" | "rush";
+type View = "home" | "learn" | "cards" | "quiz" | "sheet" | "exam" | "rush" | "memo" | "calm" | "room";
 
 function cx(...parts: Array<string | false | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -75,9 +76,15 @@ export function StudyApp() {
             onSheet={() => setView("sheet")}
             onExam={() => setView("exam")}
             onRush={() => setView("rush")}
+            onMemo={() => setView("memo")}
+            onCalm={() => setView("calm")}
+            onRoom={() => setView("room")}
           />
         )}
         {view === "rush" && <Rush onHome={goHome} />}
+        {view === "memo" && <Memo onHome={goHome} onRush={() => setView("rush")} />}
+        {view === "calm" && <Calm onHome={goHome} onRush={() => setView("rush")} />}
+        {view === "room" && <Room onHome={goHome} />}
         {view === "learn" && <Learn key={topic} topic={topic} onHome={goHome} />}
         {view === "cards" && <Cards onHome={goHome} />}
         {view === "quiz" && quiz && (
@@ -97,6 +104,9 @@ function Home({
   onSheet,
   onExam,
   onRush,
+  onMemo,
+  onCalm,
+  onRoom,
 }: {
   onLearn: (topic: TopicId | "all") => void;
   onSprint: () => void;
@@ -104,6 +114,9 @@ function Home({
   onSheet: () => void;
   onExam: () => void;
   onRush: () => void;
+  onMemo: () => void;
+  onCalm: () => void;
+  onRoom: () => void;
 }) {
   const known = useStudy((s) => s.known);
   const reset = useStudy((s) => s.reset);
@@ -144,6 +157,17 @@ function Home({
           10 minutes maintenant
           <ArrowRight className="ml-auto size-5" aria-hidden />
         </button>
+        <div className="grid gap-3 md:grid-cols-3">
+          <button type="button" onClick={onMemo} className={ghostBtn}>
+            1. Mémo rapide
+          </button>
+          <button type="button" onClick={onCalm} className={ghostBtn}>
+            2. Calmer le stress
+          </button>
+          <button type="button" onClick={onRoom} className={ghostBtn}>
+            3. Dans la salle
+          </button>
+        </div>
       </section>
 
       <details className="rounded-2xl border border-line bg-sheet px-4 py-4">
