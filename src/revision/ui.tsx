@@ -65,7 +65,7 @@ export function StudyApp() {
 
   return (
     <div className="min-h-dvh bg-paper text-ink">
-      <div className="screen mx-auto w-full max-w-xl">
+      <div className="screen mx-auto w-full max-w-xl md:max-w-3xl">
         {view === "home" && (
           <Home
             onLearn={openLearn}
@@ -611,7 +611,7 @@ function SlideDeck({
   }
 
   return (
-    <div className="space-y-6 pb-40">
+    <div className="space-y-6 pb-48">
       <div className="flex items-center justify-between gap-3">
         <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ink">
           <ArrowLeft className="size-4" aria-hidden />
@@ -621,20 +621,24 @@ function SlideDeck({
           {index + 1} / {chapter.slides.length}
         </p>
       </div>
-      <p className="text-sm font-bold text-pine">{chapter.title}</p>
-      <h1 className="font-display text-3xl leading-tight sm:text-4xl">{slide.title}</h1>
-      <div className="space-y-3 text-lg leading-relaxed">
-        {slide.lines.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
-      </div>
-      {slide.code && <CodeBlock code={slide.code} />}
-      {slide.trap && (
-        <aside className="rounded-2xl border border-clay bg-clay-soft px-4 py-3 text-clay">
-          <p className="text-sm font-bold">Piège de diapo</p>
-          <p className="mt-1 text-base leading-relaxed">{slide.trap}</p>
-        </aside>
-      )}
+      <article className="space-y-5 rounded-3xl border border-line bg-sheet px-5 py-6 md:px-12 md:py-12">
+        <p className="text-sm font-bold tracking-wide text-pine">
+          {chapter.title} · {slide.kicker}
+        </p>
+        <h1 className="font-display text-3xl leading-tight md:text-5xl">{slide.title}</h1>
+        <div className="space-y-4 text-lg leading-relaxed md:text-xl md:leading-8">
+          {slide.lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+        {slide.code && <CodeBlock code={slide.code} />}
+        {slide.trap && (
+          <aside className="rounded-2xl border border-clay bg-clay-soft px-4 py-4 text-clay md:px-6">
+            <p className="text-sm font-bold">Piège de diapo</p>
+            <p className="mt-2 text-lg leading-relaxed">{slide.trap}</p>
+          </aside>
+        )}
+      </article>
       <button
         type="button"
         className={ghostBtn}
@@ -644,7 +648,7 @@ function SlideDeck({
         Écouter cette diapo
       </button>
       <div className="thumb">
-        <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+        <div className="mx-auto flex w-full max-w-xl flex-col gap-3 md:max-w-3xl">
           <div className="grid grid-cols-2 gap-3">
             <button type="button" className={ghostBtn} disabled={index === 0} onClick={() => go(index - 1)}>
               <ArrowLeft className="size-5" aria-hidden />
@@ -809,7 +813,7 @@ function MultiQuiz({
         />
       )}
       <div className="thumb">
-        <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+        <div className="mx-auto flex w-full max-w-xl flex-col gap-3 md:max-w-3xl">
           {!locked && (
             <p className="text-sm font-bold tabular-nums text-muted">
               {picked.length} / 4 coches
@@ -1090,7 +1094,7 @@ function SelectorLab() {
 
 function CodeBlock({ code }: { code: string }) {
   return (
-    <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-2xl bg-ink p-3 text-sm leading-relaxed text-on-pine sm:p-4">
+    <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-2xl bg-ink p-4 text-base leading-relaxed text-on-pine md:p-6 md:text-lg">
       <code>{code}</code>
     </pre>
   );
