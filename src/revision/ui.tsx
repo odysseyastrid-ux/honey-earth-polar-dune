@@ -32,8 +32,9 @@ import {
   type TopicId,
 } from "@/revision/content";
 import { useStudy } from "@/revision/store";
+import { ExamClock, nextChapterTitle, Rush } from "@/revision/rush";
 
-type View = "home" | "learn" | "cards" | "quiz" | "sheet" | "exam";
+type View = "home" | "learn" | "cards" | "quiz" | "sheet" | "exam" | "rush";
 
 function cx(...parts: Array<string | false | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -73,8 +74,10 @@ export function StudyApp() {
             onCards={() => setView("cards")}
             onSheet={() => setView("sheet")}
             onExam={() => setView("exam")}
+            onRush={() => setView("rush")}
           />
         )}
+        {view === "rush" && <Rush onHome={goHome} />}
         {view === "learn" && <Learn key={topic} topic={topic} onHome={goHome} />}
         {view === "cards" && <Cards onHome={goHome} />}
         {view === "quiz" && quiz && (
@@ -93,12 +96,14 @@ function Home({
   onCards,
   onSheet,
   onExam,
+  onRush,
 }: {
   onLearn: (topic: TopicId | "all") => void;
   onSprint: () => void;
   onCards: () => void;
   onSheet: () => void;
   onExam: () => void;
+  onRush: () => void;
 }) {
   const known = useStudy((s) => s.known);
   const reset = useStudy((s) => s.reset);
@@ -109,70 +114,86 @@ function Home({
     <div className="space-y-8">
       <header className="space-y-3 border-l-4 border-pine pl-4">
         <p className="text-sm font-bold tracking-wide text-pine">INF4123 · livre fermé · 8 décembre</p>
-        <h1 className="font-display text-3xl leading-tight text-ink sm:text-5xl">Tu cliques, ça répond.</h1>
+        <h1 className="font-display text-3xl leading-tight text-ink md:text-5xl">Avant 19 h, un bloc à la fois.</h1>
+        <ExamClock />
         <p className="text-lg leading-relaxed text-muted">
-          Lis les diapos du chapitre. Ensuite seulement, le QCM s’ouvre : six choix, de A à F, jusqu’à quatre bonnes réponses — ou jusqu’à quatre pièges.
+          10 minutes : une diapo, deux questions, puis tu t’arrêtes. Le reste est replié, pour ne pas avoir à choisir.
         </p>
-        <p className="text-sm font-bold tabular-nums text-ink">
-          {mastered} / {LESSONS.length} écrans acquis
-        </p>
-        <div
-          className="h-2 w-full rounded-full bg-line"
-          role="progressbar"
-          aria-valuenow={mastered}
-          aria-valuemin={0}
-          aria-valuemax={LESSONS.length}
-        >
-          <div className="h-full rounded-full bg-pine" style={{ width: `${(mastered / LESSONS.length) * 100}%` }} />
-        </div>
       </header>
 
-      <div className="space-y-3">
-        <button type="button" onClick={onExam} className={primaryBtn}>
-          <BookOpen className="size-5" aria-hidden />
-          Diapos, puis QCM A à F
-          <ArrowRight className="ml-auto size-5" aria-hidden />
-        </button>
-        <button type="button" onClick={() => onLearn("all")} className={ghostBtn}>
-          Parcours guidé
-        </button>
-        <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={onSprint} className={ghostBtn}>
-            Sprint de 8
-          </button>
-          <button type="button" onClick={onSheet} className={ghostBtn}>
-            Fiche éclair
-          </button>
-        </div>
-        <button type="button" onClick={onCards} className={cx(ghostBtn, "w-full")}>
-          <Layers className="size-5" aria-hidden />
-          Cartes mémoire
-        </button>
-      </div>
-
-      <section className="space-y-3">
-        <h2 className="font-display text-2xl">Ou un seul bloc</h2>
-        <ul className="space-y-3">
-          {TOPICS.map((item) => {
-            const total = LESSONS.filter((l) => l.topic === item.id).length;
-            const done = LESSONS.filter((l) => l.topic === item.id && known[l.id] === true).length;
+      <section className="space-y-4 rounded-3xl border border-line bg-sheet px-5 py-5 md:px-8">
+        <p className="text-lg font-bold text-pine">Prochain bloc : {nextChapterTitle(known)}</p>
+        <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          {CHAPTERS.map((chapter) => {
+            const done = chapter.questions.every((q) => known[`multi:${q.id}`] === true);
             return (
-              <li key={item.id}>
-                <button type="button" onClick={() => onLearn(item.id)} className={rowBtn}>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-bold">{item.label}</span>
-                    <span className="mt-1 block text-sm leading-snug text-muted">{item.hint}</span>
-                  </span>
-                  <span className="shrink-0 text-sm font-bold tabular-nums">
-                    {done}/{total}
-                  </span>
-                  <ArrowRight className="size-5 shrink-0" aria-hidden />
-                </button>
+              <li
+                key={chapter.id}
+                className={cx(
+                  "rounded-2xl border px-3 py-3 text-sm font-bold",
+                  done ? "border-pine bg-pine-soft text-pine" : "border-line bg-paper text-ink",
+                )}
+              >
+                {done ? "Fait" : "À faire"}
+                <span className="mt-1 block text-base leading-snug">{chapter.title}</span>
               </li>
             );
           })}
         </ul>
+        <button type="button" onClick={onRush} className={primaryBtn}>
+          10 minutes maintenant
+          <ArrowRight className="ml-auto size-5" aria-hidden />
+        </button>
       </section>
+
+      <details className="rounded-2xl border border-line bg-sheet px-4 py-4">
+        <summary className="cursor-pointer text-lg font-bold">Tout le reste</summary>
+        <div className="mt-4 space-y-3">
+          <p className="text-sm font-bold tabular-nums text-ink">
+            {mastered} / {LESSONS.length} écrans acquis
+          </p>
+          <button type="button" onClick={onExam} className={primaryBtn}>
+            <BookOpen className="size-5" aria-hidden />
+            Diapos, puis QCM A à F
+            <ArrowRight className="ml-auto size-5" aria-hidden />
+          </button>
+          <button type="button" onClick={() => onLearn("all")} className={ghostBtn}>
+            Parcours guidé
+          </button>
+          <div className="grid grid-cols-2 gap-3">
+            <button type="button" onClick={onSprint} className={ghostBtn}>
+              Sprint de 8
+            </button>
+            <button type="button" onClick={onSheet} className={ghostBtn}>
+              Fiche éclair
+            </button>
+          </div>
+          <button type="button" onClick={onCards} className={cx(ghostBtn, "w-full")}>
+            <Layers className="size-5" aria-hidden />
+            Cartes mémoire
+          </button>
+          <ul className="space-y-3">
+            {TOPICS.map((item) => {
+              const total = LESSONS.filter((l) => l.topic === item.id).length;
+              const done = LESSONS.filter((l) => l.topic === item.id && known[l.id] === true).length;
+              return (
+                <li key={item.id}>
+                  <button type="button" onClick={() => onLearn(item.id)} className={rowBtn}>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-base font-bold">{item.label}</span>
+                      <span className="mt-1 block text-sm leading-snug text-muted">{item.hint}</span>
+                    </span>
+                    <span className="shrink-0 text-sm font-bold tabular-nums">
+                      {done}/{total}
+                    </span>
+                    <ArrowRight className="size-5 shrink-0" aria-hidden />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </details>
 
       <aside className="rounded-2xl border border-line bg-sheet px-4 py-4 text-sm leading-relaxed text-muted">
         Tes PDF couvrent le Web, HTML et CSS. Excel et PowerPoint sont au plan de cours, mais pas dans ces fichiers : garde tes notes de classe pour ces deux-là.
